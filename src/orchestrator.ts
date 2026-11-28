@@ -20,7 +20,7 @@ async function runNode(
 ): Promise<string> {
 
   console.log(
-    `\n🚀 [${agentId} | Depth ${currentDepth}] Starting task: "${task.slice(0, 80)}..."`
+    `\n[${agentId} | Depth ${currentDepth}] Starting task: "${task.slice(0, 80)}..."`
   );
   try {
     let childcounter = 1; 
@@ -64,7 +64,7 @@ async function runNode(
 
     const trimmed = result.trim();
 
-    console.log(`\n✅ [${agentId}] Completed task.`);
+    console.log(`\n[${agentId}] Completed task.`);
 
     // we have the result for the current agent 
     // Automatically record sub-agent findings to the blackboard 

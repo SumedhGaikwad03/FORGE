@@ -39,13 +39,13 @@ async function main() {
     }
 
    console.log("\n-------------------------------------------------------");
-   console.log(" Coordinating agents & executing tasks...");
+   console.log("Coordinating agents & executing tasks...");
    console.log("-------------------------------------------------------\n");
 
     const startTime = Date.now();
 
     try {
-      console.log(" FORGE >\n");
+      console.log("FORGE >\n");
       await runMainAgent(trimmed);
       
       const elapsed = ((Date.now() - startTime) / 1000).toFixed(2);

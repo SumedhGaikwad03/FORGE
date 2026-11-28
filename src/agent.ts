@@ -171,7 +171,7 @@ export async function executeAgent(
         );
 
          console.log(
-    `\n🔧 [${agentId}] Executing tool "${toolName}" with args:`,
+    `\n[${agentId}] Executing tool "${toolName}" with args:`,
     JSON.stringify(args));
 
         const rawResult = handler
