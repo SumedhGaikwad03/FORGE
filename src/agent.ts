@@ -11,6 +11,7 @@ export async function executeAgent(
   currentDepth: number,
   delegateTask: (task: string) => Promise<string>,
   canDelegate: boolean,
+  agentId  : string  = 'coordinator' , 
   // pass the current blackboard instance to the agent here
   blackboard?: Blackboard,
 ) {
@@ -110,7 +111,7 @@ export async function executeAgent(
     // capture and log token usage returned by the stream
     if (assistantMessage.usage && assistantMessage.usage.total_tokens > 0) {
       console.log(
-        `[Agent Depth ${currentDepth}] Token usage: ${assistantMessage.usage.total_tokens} (prompt: ${assistantMessage.usage.prompt_tokens}, completion: ${assistantMessage.usage.completion_tokens})`,
+        `[${agentId}] Token usage: ${assistantMessage.usage.total_tokens} (prompt: ${assistantMessage.usage.prompt_tokens}, completion: ${assistantMessage.usage.completion_tokens})`,
       );
     }
 
@@ -169,6 +170,10 @@ export async function executeAgent(
           JSON.stringify(args, null, 2),
         );
 
+         console.log(
+    `\n🔧 [${agentId}] Executing tool "${toolName}" with args:`,
+    JSON.stringify(args));
+
         const rawResult = handler
           ? await handler(args)
           : `Error: Tool "${toolName}" is not permitted at depth ${currentDepth}`;
@@ -179,6 +184,7 @@ export async function executeAgent(
             : "Error: Tool executed but returned an empty or invalid result.";
 
         console.log(`Agent depth ${currentDepth} executed ${toolName}`);
+        console.log(`[${agentId}] Tool "${toolName}" finished.`);
 
         // Send tool result back to model
         return {

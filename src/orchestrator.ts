@@ -15,13 +15,15 @@ async function runNode(
   task: string,
   currentDepth: number,
   // we pass the black board as an param into the run node function 
-  blackboard: Blackboard
+  blackboard: Blackboard,
+  agentId : string = "Coordinator"
 ): Promise<string> {
 
   console.log(
-    `\nOrchestrator starting agent at depth ${currentDepth}`
+    `\n🚀 [${agentId} | Depth ${currentDepth}] Starting task: "${task.slice(0, 80)}..."`
   );
   try {
+    let childcounter = 1; 
     // here is where actully the first agent start now as this is the call to the first agent now 
     const result = await executeAgent(
       task,
@@ -40,15 +42,20 @@ async function runNode(
           `Orchestrator delegating from ${currentDepth} to ${currentDepth + 1}`
         );
 
+        // format child id: Agent #1, Agent #2, or Agent #1.1
+        const childId = currentDepth === 0 ? `Agent #${childcounter++}` : `${agentId}.${childcounter++}`;
+
         return await runNode(
           childTask,
           currentDepth + 1,
-          blackboard
+          blackboard,
+          childId
         );
       },
 
       currentDepth <  MAX_DEPTH,
-      blackboard
+      agentId, 
+      blackboard,
     );
 
     if (!result || typeof result !== "string" || !result.trim()) {
@@ -56,6 +63,8 @@ async function runNode(
     }
 
     const trimmed = result.trim();
+
+    console.log(`\n✅ [${agentId}] Completed task.`);
 
     // we have the result for the current agent 
     // Automatically record sub-agent findings to the blackboard 
@@ -80,7 +89,7 @@ console.log("---------------------------\n");
 
 export async function runMainAgent(task: string) {
  
-  return await runNode(task, 0, blackboard);
+  return await runNode(task, 0, blackboard, "coordinator");
 }
 
 // this is an function to reset the session 
