@@ -1,7 +1,10 @@
 import { executeAgent } from "./agent";
 import { Blackboard } from "./blackboard";
 
+
+// here we intalist the max depth and the new instance for blackboard 
 const MAX_DEPTH = 4;
+
  const blackboard = new Blackboard(); 
 
 
@@ -16,10 +19,11 @@ async function runNode(
   currentDepth: number,
   // we pass the black board as an param into the run node function 
   blackboard: Blackboard,
-  agentId : string = "Coordinator"
+  agentId : string = "Coordinator",
 ): Promise<string> {
 
   console.log(
+    // displays first eighty characters of the task in the terminal 
     `\n[${agentId} | Depth ${currentDepth}] Starting task: "${task.slice(0, 80)}..."`
   );
   try {
@@ -71,6 +75,7 @@ async function runNode(
 
     // this is for other agents to find out 
     if (currentDepth > 0 && !trimmed.startsWith("Error:")) {
+      // here the result of the agent is displayed 
       blackboard.addFinding(task, trimmed);
     }
 
@@ -87,9 +92,11 @@ console.log("---------------------------\n");
 
 // Public entry point
 
-export async function runMainAgent(task: string) {
+export async function runMainAgent(task: string){
  
-  return await runNode(task, 0, blackboard, "coordinator");
+  // as the main agent always runs the node the acess as the coordinator ,
+  // The zero here is the current depth of the subAgent running 
+    return await runNode(task, 0, blackboard, "coordinator");
 }
 
 // this is an function to reset the session 

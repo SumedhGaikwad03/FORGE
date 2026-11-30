@@ -18,6 +18,7 @@ async function main() {
     });
 
     // handle ctrl+c or cancel commands  are handeled here
+    // as it tracks the keystrings for ui updates now 
     if (p.isCancel(userInput)) {
       p.outro("Session cancelled. Exiting FORGE...");
       break;
@@ -34,6 +35,7 @@ async function main() {
     // handle blackboard reset
     if (trimmed === "/clear") {
       clearSession();
+      p.log.success("The terminal Memory Cleared bro");
       p.log.success("Blackboard memory cleared!");
       continue;
     }
@@ -42,6 +44,7 @@ async function main() {
    console.log("Coordinating agents & executing tasks...");
    console.log("-------------------------------------------------------\n");
 
+   // THIS IS USED TO TRACK HOW LONG THE AGENT HAS BEEN RUNNING  
     const startTime = Date.now();
 
     try {
