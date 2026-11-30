@@ -1,4 +1,5 @@
 import { $ } from "bun";
+import * as p from "@clack/prompts";
 
 // this is specifically useful for the variable depth in the ai agent 
 
@@ -28,7 +29,8 @@ export function createToolHandlers(Context : ToolContext){
 
   const MAX_RETRY_ATTEMPTS = 2;
 
-  // fuzzy dupication logic here we make that string normalised here 
+  // fuzzy dupication logic here we make that string normalised here ,
+
   function strKey(str: string): string {
     return str.toLowerCase().replace(/[^\w\s]/g, "").trim().replace(/\s+/g, " ");
   }
@@ -41,7 +43,6 @@ export function createToolHandlers(Context : ToolContext){
     // no tools can create there own sub agent all it can do is delegate tasks here 
   run_bash: async (args: { command: string }) => {
     console.log("\nRunning Bun Shell:", args.command);
-
     try {
       const output = await $`${{ raw: args.command }}`.nothrow().quiet(); 
       // we execute the command  here and then print the output to terminal as in stream the op here 
@@ -60,11 +61,13 @@ export function createToolHandlers(Context : ToolContext){
 
   run_sub_agent: async (args: any) => {
     // 1. Validate that args.task exists and is a non-empty string
+    // the error message that we should give the ai should also be consise 
     if (!args || typeof args.task !== "string" || !args.task.trim()) {
       return "Error: Invalid task argument. The 'task' argument must be a non-empty string, not an object or empty value.";
     }
 
     const task = args.task.trim();
+    // this is used to extract the task key that is actully used 
     const taskKey = strKey(task);
     const existing = taskHistory.get(taskKey);
 
@@ -91,6 +94,7 @@ export function createToolHandlers(Context : ToolContext){
 
       const result = await Context.delegateTask(task);
 
+       // in case no result is avaliabe then its considers failed 
       if (!result || typeof result !== "string" || !result.trim()) {
         const failureMsg = "Error: Child agent completed with no output or empty result.";
         taskHistory.set(taskKey, {
@@ -102,8 +106,10 @@ export function createToolHandlers(Context : ToolContext){
         return failureMsg;
       } 
 
+      // if the result do appear even then it is not cleared then its failed 
       const trimmedResult = result.trim();
       const isFailed =
+      //seems so fragile to use in prod 
         trimmedResult.startsWith("Error:") ||
         trimmedResult.startsWith("Command failed:") ||
         trimmedResult.startsWith("Delegation failed:") ||
@@ -118,6 +124,7 @@ export function createToolHandlers(Context : ToolContext){
 
       return trimmedResult;
     } catch (err: any) {
+      // in the system itself has responed with an error message for the same , 
       const errorMsg = `Delegation failed: ${err.message || String(err)}`;
       taskHistory.set(taskKey, {
         result: errorMsg,
@@ -161,6 +168,29 @@ export function createToolHandlers(Context : ToolContext){
     } catch (err: any) {
       return `Search failed: ${err.message}`;
     }
+  }, 
+
+  ask_user : async(args:{question : string}) => {
+    
+    // here we ask the user for further clarification on the task the llm is execiting here 
+
+    if(!args || !args.question){
+    return "Error: No question provided.";
+    }
+
+    const userReply = await p.text({
+      message : `[User intervention needed bro]: ${args.question}`,
+      placeholder: `type your answer here bro .... `,
+      validate : (val) => (!val||!val.trim()  ? "please provide an reply ": undefined),
+    });
+
+    if(p.isCancel(userReply)){
+      return "User declined to answer " ;
+    }
+
+    // if everthing was fine then 
+
+    return `User Replied as : ${userReply.trim()}`;
   },
 
   get_weather: async (args: { city: string }) => {
@@ -174,7 +204,6 @@ export function createToolHandlers(Context : ToolContext){
       if (!res.ok) {
         return `Weather API error: ${res.status}`;
       }
-
       return (await res.text()).trim();
     } catch (err: any) {
       return `Failed to fetch weather: ${err.message}`;
@@ -186,6 +215,8 @@ export function createToolHandlers(Context : ToolContext){
 }
 
 
+
+// these are the tool that we actually send to the llms 
 
 export const tools = [
   {
@@ -204,6 +235,27 @@ export const tools = [
         required: ["city"],
       },
     },
+  },
+
+  {
+    type: "function",
+    function :{
+
+      name : "ask_user",
+      description : `Ask the human user a question to clarify requirements, ask for missing details, or 
+      request confirmation before irreversible actions. Pauses execution until the user responds`,
+      parameters : {
+        type : "object",
+        properties :{
+          question  :{
+              type : "string",
+              description : "The specific question to ask the user "
+          }
+        },
+        required : ["question"],
+      }
+    }
+
   },
 
 

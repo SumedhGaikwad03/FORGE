@@ -11,12 +11,12 @@ export async function executeAgent(
   currentDepth: number,
   delegateTask: (task: string) => Promise<string>,
   canDelegate: boolean,
-  agentId  : string  = 'coordinator' , 
+  agentId  : string  = 'coordinator', 
   // pass the current blackboard instance to the agent here
   blackboard?: Blackboard,
-) {
+){ 
   // this gets the system prompt for the agent based on whether it is depth 0 or a sub agent
-  const systemPrompt = getSystemPrompt(currentDepth);
+  const systemPrompt = getSystemPrompt(currentDepth); 
 
   // this array that is used for the process of agent messages that is given to a sub agent in the
   // in the file system
@@ -56,13 +56,14 @@ export async function executeAgent(
     // the only tool you have is to delegate the execution to
     // another agent
     availableTools = tools.filter(
-      (tool) => tool.function.name === "run_sub_agent",
+      (tool) => tool.function.name === "run_sub_agent" || tool.function.name === "ask_user",
     );
   } else if (!canDelegate) {
     availableTools = tools.filter(
       (tool) => tool.function.name !== "run_sub_agent",
     );
   } else {
+    // give all the tools here 
     availableTools = tools;
   }
 

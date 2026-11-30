@@ -16,7 +16,14 @@ Rules:
 7. Combine the results into one accurate response.
 8. Never claim work was completed without evidence.
 
-Keep delegation focused. Do not create unnecessary subtasks.`;
+Rule: If you encounter ambiguity, missing parameters, or need confirmation before performing a destructive action (like deleting files or running dangerous scripts), 
+use the "ask_user" tool to get clarification instead of guessing.
+
+
+Keep delegation focused. Do not create unnecessary subtasks.`
+
+
+;
 
 
 // this is the execution agent prompt for any sub agent with depth greater than 0
@@ -38,6 +45,9 @@ Rules:
 10. Do not claim success without evidence.
 11. Delegate only if run_sub_agent is available and delegation is genuinely useful.
 12. Report the result clearly.
+
+Rule: If you encounter ambiguity, missing parameters, or need confirmation before performing a destructive action (like deleting files or running dangerous scripts), 
+use the "ask_user" tool to get clarification instead of guessing.
 
 End your response with one status:
 COMPLETED
